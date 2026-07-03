@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Daily schedule tracker</title>
+<style>
+  :root{
+    --ink:#241F3D;
+    --dawn:#2E2A52;
+    --dusk:#5A5480;
+    --amber:#E0932E;
+    --amber-soft:#F6E3C4;
+    --teal:#2E6E5B;
+    --teal-soft:#D9EDE5;
+    --paper:#FBF7EF;
+    --card:#FFFFFF;
+    --line:#E4DECF;
+    --muted:#8C86A0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;}
+  .wrap{
+    max-width:640px;
+    margin:0 auto;
+    background:var(--paper);
+    font-family:Georgia,'Iowan Old Style',serif;
+    color:var(--ink);
+    padding:32px 28px 40px;
+    border-radius:16px;
+  }
+  .head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:6px;
+  }
+  .head h1{
+    font-size:22px;
+    font-weight:400;
+    letter-spacing:0.2px;
+    margin:0;
+  }
+  .head .date{
+    font-family:'Segoe UI',system-ui,sans-serif;
+    font-size:12px;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:1px;
+  }
+  .sub{
+    font-family:'Segoe UI',system-ui,sans-serif;
+    font-size:13px;
+    color:var(--dusk);
+    margin:0 0 22px;
+  }
+  .progress-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:28px;
+  }
+  .progress-track{
+    flex:1;
+    height:6px;
+    background:var(--line);
+    border-radius:3px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--dawn),var(--amber));
+    transition:width .35s ease;
+  }
+  .progress-label{
+    font-family:'Segoe UI',system-ui,sans-serif;
+    font-size:12px;
+    color:var(--dusk);
+    min-width:52px;
+    text-align:right;
+  }
+  .timeline{
+    position:relative;
+    padding-left:26px;
+  }
+  .timeline::before{
+    content:"";
+    position:absolute;
+    left:8px;
+    top:6px;
+    bottom:6px;
+    width:2px;
+    background:var(--line);
+  }
+  .block{
+    position:relative;
+    margin-bottom:14px;
+  }
+  .block-dot{
+    position:absolute;
+    left:-26px;
+    top:14px;
+    width:12px;
+    height:12px;
+    border-radius:50%;
+    background:var(--paper);
+    border:2px solid var(--dusk);
+    transition:all .25s ease;
+  }
+  .block.done .block-dot{
+    background:var(--teal);
+    border-color:var(--teal);
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:12px 14px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    cursor:pointer;
+    transition:background .2s ease,border-color .2s ease;
+  }
+  .card:hover{ border-color:var(--dusk); }
+  .block.done .card{
+    background:var(--teal-soft);
+    border-color:var(--teal);
+  }
+  .check{
+    flex:none;
+    width:26px;
+    height:26px;
+    border-radius:50%;
+    border:2px solid var(--dusk);
+    background:var(--paper);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Segoe UI',system-ui,sans-serif;
+    font-size:14px;
+    color:transparent;
+    transition:all .2s ease;
+  }
+  .block.done .check{
+    background:var(--teal);
+    border-color:var(--teal);
+    color:#fff;
+  }
+  .info{ flex:1; }
+  .time{
+    font-family:'Segoe UI',system-ui,sans-serif;
+    font-size:11px;
+    color:var(--muted);
+    letter-spacing:0.4px;
+    text-transform:uppercase;
+    margin-bottom:2px;
+  }
+  .label{
+    font-size:16px;
+  }
+  .subtext{
+    font-family:'Segoe UI',system-ui,sans-serif;
+    font-size:12px;
+    color:var(--dusk);
+    margin-top:2px;
+  }
+  .block.done .label{
+    color:var(--teal);
+    text-decoration:line-through;
+    text-decoration-color:var(--teal);
+    opacity:0.75;
+  }
+  .tag{
+    font-family:'Segoe UI',system-ui,sans-serif;
+    font-size:10px;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    padding:3px 8px;
+    border-radius:20px;
+    background:var(--amber-soft);
+    color:#8A5A0F;
+    flex:none;
+    white-space:nowrap;
+  }
+  .tag.study{ background:#E8E4FA; color:#4B4285; }
+  .tag.work{ background:#E4E8F5; color:#3B4B7A; }
+  .tag.rest{ background:#EDEBE2; color:#6F6A56; }
+  .tag.gate{ background:#DDEFEA; color:#215C4A; }
+  .tag.ssc{ background:#FBE4E4; color:#8A2C2C; }
+  .footer{
+    margin-top:26px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:'Segoe UI',system-ui,sans-serif;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .reset-btn{
+    font-family:'Segoe UI',system-ui,sans-serif;
+    font-size:12px;
+    color:var(--dusk);
+    background:none;
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:6px 14px;
+    cursor:pointer;
+  }
+  .reset-btn:hover{ border-color:var(--dusk); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>Today's plan</h1>
+    <span class="date" id="dateLabel"></span>
+  </div>
+  <p class="sub">Workout &middot; Coursera &middot; job search &middot; GATE DA &middot; SSC CGL</p>
+
+  <div class="progress-row">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">0 / 0</div>
+  </div>
+
+  <div class="timeline" id="timeline"></div>
+
+  <div class="footer">
+    <span id="streakLabel">Loading&hellip;</span>
+    <button class="reset-btn" id="resetBtn">Reset today</button>
+  </div>
+</div>
+
+<script>
+const TASKS = [
+  { id:"t1", time:"6:00 - 8:00 AM", label:"Workout", sub:"2 km run, 20 pushups, 30 min fighting skills (Sub-Zero combos)", tag:"rest" },
+  { id:"t2", time:"8:00 - 9:30 AM", label:"Shower, breakfast, freshen up", sub:"buffer added - not in your original list", tag:"rest" },
+  { id:"t3", time:"10:00 AM - 1:00 PM", label:"Coursera courses", tag:"study" },
+  { id:"t4", time:"1:00 - 2:00 PM", label:"Apply for jobs", tag:"work" },
+  { id:"t5", time:"2:00 - 2:40 PM", label:"Eat food", tag:"rest" },
+  { id:"t6", time:"3:00 - 5:00 PM", label:"GATE DA preparation", sub:"see study plan doc for today's topic", tag:"gate" },
+  { id:"t7", time:"5:00 - 6:00 PM", label:"Buffer / revision hour", sub:"free slot - use for GATE DA PYQs or rest", tag:"rest" },
+  { id:"t8", time:"6:00 - 6:30 PM", label:"Break", tag:"rest" },
+  { id:"t9", time:"6:30 - 8:00 PM", label:"SSC CGL preparation", sub:"see study plan doc for today's topic", tag:"ssc" },
+  { id:"t10", time:"8:00 - 9:00 PM", label:"Eat food", tag:"rest" },
+  { id:"t11", time:"9:00 - 10:00 PM", label:"Phone time", tag:"rest" },
+  { id:"t12", time:"10:00 - 10:40 PM", label:"Wind down, sleep prep", tag:"rest" },
+];
+
+function todayKey(){
+  const d = new Date();
+  return "schedule:" + d.toISOString().slice(0,10);
+}
+
+const timeline = document.getElementById("timeline");
+const progressFill = document.getElementById("progressFill");
+const progressLabel = document.getElementById("progressLabel");
+const streakLabel = document.getElementById("streakLabel");
+const dateLabel = document.getElementById("dateLabel");
+const resetBtn = document.getElementById("resetBtn");
+
+dateLabel.textContent = new Date().toLocaleDateString(undefined, { weekday:"long", month:"short", day:"numeric" });
+
+let state = {};
+
+function render(){
+  timeline.innerHTML = "";
+  let doneCount = 0;
+  TASKS.forEach(task => {
+    const isDone = !!state[task.id];
+    if(isDone) doneCount++;
+    const block = document.createElement("div");
+    block.className = "block" + (isDone ? " done" : "");
+    block.innerHTML = `
+      <div class="block-dot"></div>
+      <div class="card">
+        <div class="check">&check;</div>
+        <div class="info">
+          <div class="time">${task.time}</div>
+          <div class="label">${task.label}</div>
+          ${task.sub ? `<div class="subtext">${task.sub}</div>` : ""}
+        </div>
+        <span class="tag ${task.tag}">${task.tag}</span>
+      </div>
+    `;
+    block.querySelector(".card").addEventListener("click", () => toggle(task.id));
+    timeline.appendChild(block);
+  });
+  const pct = Math.round((doneCount / TASKS.length) * 100);
+  progressFill.style.width = pct + "%";
+  progressLabel.textContent = doneCount + " / " + TASKS.length;
+  streakLabel.textContent = doneCount === TASKS.length && TASKS.length > 0
+    ? "All tasks complete for today"
+    : (doneCount === 0 ? "Nothing checked off yet" : pct + "% through today's plan");
+}
+
+async function toggle(id){
+  state[id] = !state[id];
+  render();
+  try{
+    await window.storage.set(todayKey(), JSON.stringify(state), false);
+  }catch(e){
+    console.error("Storage error", e);
+  }
+}
+
+async function resetToday(){
+  state = {};
+  render();
+  try{
+    await window.storage.set(todayKey(), JSON.stringify(state), false);
+  }catch(e){
+    console.error("Storage error", e);
+  }
+}
+
+resetBtn.addEventListener("click", resetToday);
+
+async function load(){
+  try{
+    const result = await window.storage.get(todayKey());
+    state = result ? JSON.parse(result.value) : {};
+  }catch(e){
+    state = {};
+  }
+  render();
+}
+
+load();
+</script>
+</body>
+</html>
